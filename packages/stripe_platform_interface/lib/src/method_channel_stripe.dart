@@ -719,6 +719,44 @@ class MethodChannelStripe extends StripePlatform {
   }
 
   @override
+  Future<PlatformPayToken> platformPayCreateToken({
+    required PlatformPayPaymentMethodParams params,
+  }) async {
+    var data = <String, dynamic>{};
+    if (params is PlatformPayPaymentMethodParamsApplePay) {
+      data = {
+        'applePay': {
+          ...params.applePayParams.toJson(),
+          'usesDeprecatedTokenFlow': true,
+        },
+      };
+    } else if (params is PlatformPayPaymentMethodParamsGooglePay) {
+      data = {
+        'googlePay': {
+          ...params.googlePayParams.toJson(),
+          ...params.googlePayPaymentMethodParams.toJson(),
+          'usesDeprecatedTokenFlow': true,
+        },
+      };
+    }
+
+    // Same native call as [platformPayCreatePaymentMethod] in token mode. The
+    // native side answers `{token, shippingContact?}` (iOS
+    // `STPAPIClient.createToken(with: PKPayment)`, Android the Google Pay
+    // Stripe gateway token), which is not a PaymentMethod.
+    final result = await _methodChannel.invokeMapMethod<String, dynamic>(
+      'createPlatformPayPaymentMethod',
+      {'params': data, 'usesDeprecatedTokenFlow': true},
+    );
+
+    if (result!.containsKey('error')) {
+      throw ResultParser<void>(parseJson: (json) => {}).parseError(result);
+    }
+
+    return PlatformPayToken.fromJson(result);
+  }
+
+  @override
   Future<void> updatePlatformSheet({
     required PlatformPaySheetUpdateParams params,
   }) async {

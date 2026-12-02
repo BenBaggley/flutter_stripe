@@ -333,6 +333,316 @@ $PlatformPayShippingContactCopyWith<$Res>? get shippingContact {
 
 
 /// @nodoc
+mixin _$PlatformPayToken {
+
+/// The Stripe token created from the wallet payment.
+ TokenData get token;/// shipping contact of the user
+ PlatformPayShippingContact? get shippingContact;
+/// Create a copy of PlatformPayToken
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PlatformPayTokenCopyWith<PlatformPayToken> get copyWith => _$PlatformPayTokenCopyWithImpl<PlatformPayToken>(this as PlatformPayToken, _$identity);
+
+  /// Serializes this PlatformPayToken to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as PlatformPayToken;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlatformPayToken&&(identical(other.token, _this.token) || other.token == _this.token)&&(identical(other.shippingContact, _this.shippingContact) || other.shippingContact == _this.shippingContact));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as PlatformPayToken;
+  return Object.hash(runtimeType,_this.token,_this.shippingContact);
+}
+
+
+
+}
+
+/// @nodoc
+abstract mixin class $PlatformPayTokenCopyWith<$Res>  {
+  factory $PlatformPayTokenCopyWith(PlatformPayToken value, $Res Function(PlatformPayToken) _then) = _$PlatformPayTokenCopyWithImpl;
+@useResult
+$Res call({
+ TokenData token, PlatformPayShippingContact? shippingContact
+});
+
+
+$TokenDataCopyWith<$Res> get token;$PlatformPayShippingContactCopyWith<$Res>? get shippingContact;
+
+}
+/// @nodoc
+class _$PlatformPayTokenCopyWithImpl<$Res>
+    implements $PlatformPayTokenCopyWith<$Res> {
+  _$PlatformPayTokenCopyWithImpl(this._self, this._then);
+
+  final PlatformPayToken _self;
+  final $Res Function(PlatformPayToken) _then;
+
+/// Create a copy of PlatformPayToken
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? token = null,Object? shippingContact = freezed,}) {
+  return _then(PlatformPayToken(
+token: null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
+as TokenData,shippingContact: freezed == shippingContact ? _self.shippingContact : shippingContact // ignore: cast_nullable_to_non_nullable
+as PlatformPayShippingContact?,
+  ));
+}
+/// Create a copy of PlatformPayToken
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TokenDataCopyWith<$Res> get token {
+  
+  return $TokenDataCopyWith<$Res>(_self.token, (value) {
+    return _then(_self.copyWith(token: value));
+  });
+}/// Create a copy of PlatformPayToken
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PlatformPayShippingContactCopyWith<$Res>? get shippingContact {
+    if (_self.shippingContact == null) {
+    return null;
+  }
+
+  return $PlatformPayShippingContactCopyWith<$Res>(_self.shippingContact!, (value) {
+    return _then(_self.copyWith(shippingContact: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [PlatformPayToken].
+extension PlatformPayTokenPatterns on PlatformPayToken {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PlatformPayToken value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PlatformPayToken() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PlatformPayToken value)  $default,){
+final _that = this;
+switch (_that) {
+case _PlatformPayToken():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PlatformPayToken value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PlatformPayToken() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TokenData token,  PlatformPayShippingContact? shippingContact)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PlatformPayToken() when $default != null:
+return $default(_that.token,_that.shippingContact);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TokenData token,  PlatformPayShippingContact? shippingContact)  $default,) {final _that = this;
+switch (_that) {
+case _PlatformPayToken():
+return $default(_that.token,_that.shippingContact);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TokenData token,  PlatformPayShippingContact? shippingContact)?  $default,) {final _that = this;
+switch (_that) {
+case _PlatformPayToken() when $default != null:
+return $default(_that.token,_that.shippingContact);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@JsonSerializable(explicitToJson: true)
+class _PlatformPayToken extends PlatformPayToken {
+  const _PlatformPayToken({required this.token, this.shippingContact}): super._();
+  factory _PlatformPayToken.fromJson(Map<String, dynamic> json) => _$PlatformPayTokenFromJson(json);
+
+/// The Stripe token created from the wallet payment.
+@override final  TokenData token;
+/// shipping contact of the user
+@override final  PlatformPayShippingContact? shippingContact;
+
+/// Create a copy of PlatformPayToken
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PlatformPayTokenCopyWith<_PlatformPayToken> get copyWith => __$PlatformPayTokenCopyWithImpl<_PlatformPayToken>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$PlatformPayTokenToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlatformPayToken&&(identical(other.token, token) || other.token == token)&&(identical(other.shippingContact, shippingContact) || other.shippingContact == shippingContact));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,token,shippingContact);
+}
+
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PlatformPayTokenCopyWith<$Res> implements $PlatformPayTokenCopyWith<$Res> {
+  factory _$PlatformPayTokenCopyWith(_PlatformPayToken value, $Res Function(_PlatformPayToken) _then) = __$PlatformPayTokenCopyWithImpl;
+@override @useResult
+$Res call({
+ TokenData token, PlatformPayShippingContact? shippingContact
+});
+
+
+@override $TokenDataCopyWith<$Res> get token;@override $PlatformPayShippingContactCopyWith<$Res>? get shippingContact;
+
+}
+/// @nodoc
+class __$PlatformPayTokenCopyWithImpl<$Res>
+    implements _$PlatformPayTokenCopyWith<$Res> {
+  __$PlatformPayTokenCopyWithImpl(this._self, this._then);
+
+  final _PlatformPayToken _self;
+  final $Res Function(_PlatformPayToken) _then;
+
+/// Create a copy of PlatformPayToken
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? token = null,Object? shippingContact = freezed,}) {
+  return _then(_PlatformPayToken(
+token: null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
+as TokenData,shippingContact: freezed == shippingContact ? _self.shippingContact : shippingContact // ignore: cast_nullable_to_non_nullable
+as PlatformPayShippingContact?,
+  ));
+}
+
+/// Create a copy of PlatformPayToken
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TokenDataCopyWith<$Res> get token {
+  
+  return $TokenDataCopyWith<$Res>(_self.token, (value) {
+    return _then(_self.copyWith(token: value));
+  });
+}/// Create a copy of PlatformPayToken
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PlatformPayShippingContactCopyWith<$Res>? get shippingContact {
+    if (_self.shippingContact == null) {
+    return null;
+  }
+
+  return $PlatformPayShippingContactCopyWith<$Res>(_self.shippingContact!, (value) {
+    return _then(_self.copyWith(shippingContact: value));
+  });
+}
+}
+
+
+/// @nodoc
 mixin _$PlatformPaySheetUpdateParams {
 
 /// list of updated summary items

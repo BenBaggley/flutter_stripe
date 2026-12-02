@@ -1,0 +1,228 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stripe_platform_interface/src/method_channel_stripe.dart';
+import 'package:stripe_platform_interface/stripe_platform_interface.dart';
+
+import 'method_channel_mock.dart';
+
+// Obviously fake values: nothing here is a real token or card.
+const _fakeTokenId = 'tok_fake_not_a_real_token';
+
+Map<String, dynamic> _fakeTokenJson() => {
+  'id': _fakeTokenId,
+  'created': '1700000000000',
+  'type': 'Card',
+  'livemode': false,
+  'bankAccount': null,
+  'card': {
+    'id': 'card_fake_not_a_real_card',
+    'brand': 'Visa',
+    'last4': '0000',
+    'expMonth': 1,
+    'expYear': 2099,
+  },
+};
+
+Map<String, dynamic> _fakeShippingContactJson() => {
+  'emailAddress': 'fake@example.invalid',
+  'name': {'givenName': 'Fake', 'familyName': 'Person'},
+  'postalAddress': {'city': 'Faketown', 'postalCode': 'ZZ0 0ZZ'},
+  'phoneNumber': null,
+};
+
+const _applePayParams = PlatformPayPaymentMethodParams.applePay(
+  applePayParams: ApplePayParams(
+    merchantCountryCode: 'GB',
+    currencyCode: 'GBP',
+    cartItems: [
+      ApplePayCartSummaryItem.immediate(label: 'Total', amount: '1.00'),
+    ],
+  ),
+);
+
+const _googlePayParams = PlatformPayPaymentMethodParams.googlePay(
+  googlePayParams: GooglePayParams(
+    merchantCountryCode: 'GB',
+    currencyCode: 'GBP',
+    testEnv: true,
+  ),
+  googlePayPaymentMethodParams: GooglePayPaymentMethodParams(amount: 100),
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const channelName = 'flutter.stripe/payments';
+
+  group('PlatformPayToken', () {
+    test('parses the native token result', () {
+      final result = PlatformPayToken.fromJson({'token': _fakeTokenJson()});
+
+      expect(result.token.id, _fakeTokenId);
+      expect(result.token.type, TokenType.Card);
+      expect(result.token.livemode, isFalse);
+      expect(result.token.created, '1700000000000');
+      expect(result.token.card?.brand, 'Visa');
+      expect(result.token.card?.last4, '0000');
+      expect(result.shippingContact, isNull);
+    });
+
+    test('parses the shipping contact when present', () {
+      final result = PlatformPayToken.fromJson({
+        'token': _fakeTokenJson(),
+        'shippingContact': _fakeShippingContactJson(),
+      });
+
+      expect(result.shippingContact?.name.givenName, 'Fake');
+      expect(result.shippingContact?.postalAddress.postalCode, 'ZZ0 0ZZ');
+    });
+
+    test('throws when the result has no token', () {
+      expect(
+        () => PlatformPayToken.fromJson({'paymentMethod': <String, dynamic>{}}),
+        throwsA(isA<TypeError>()),
+      );
+    });
+
+    test('toString never contains the token or the shipping contact', () {
+      final result = PlatformPayToken.fromJson({
+        'token': _fakeTokenJson(),
+        'shippingContact': _fakeShippingContactJson(),
+      });
+
+      final text = result.toString();
+
+      expect(text, isNot(contains(_fakeTokenId)));
+      expect(text, isNot(contains('0000')));
+      expect(text, isNot(contains('fake@example.invalid')));
+      expect(
+        text,
+        'PlatformPayToken(token: <redacted>, shippingContact: <redacted>)',
+      );
+    });
+  });
+
+  group('platformPayCreateToken', () {
+    test('Apple Pay: asks native for a token', () async {
+      final mock = MethodChannelMock(
+        channelName: channelName,
+        method: 'createPlatformPayPaymentMethod',
+        result: {
+          'token': _fakeTokenJson(),
+          'shippingContact': _fakeShippingContactJson(),
+        },
+      );
+      final sut = MethodChannelStripe(
+        platformIsIos: true,
+        platformIsAndroid: false,
+        methodChannel: mock.methodChannel,
+      );
+
+      final result = await sut.platformPayCreateToken(params: _applePayParams);
+
+      expect(result.token.id, _fakeTokenId);
+      expect(result.shippingContact?.name.familyName, 'Person');
+      final arguments = mock.log.single.arguments as Map;
+      expect(arguments['usesDeprecatedTokenFlow'], isTrue);
+      final applePay = (arguments['params'] as Map)['applePay'] as Map;
+      expect(applePay['usesDeprecatedTokenFlow'], isTrue);
+      expect(applePay['currencyCode'], 'GBP');
+      expect(applePay['merchantCountryCode'], 'GB');
+      expect((arguments['params'] as Map).containsKey('googlePay'), isFalse);
+    });
+
+    test('Google Pay: asks native for a token', () async {
+      final mock = MethodChannelMock(
+        channelName: channelName,
+        method: 'createPlatformPayPaymentMethod',
+        result: {'token': _fakeTokenJson()},
+      );
+      final sut = MethodChannelStripe(
+        platformIsIos: false,
+        platformIsAndroid: true,
+        methodChannel: mock.methodChannel,
+      );
+
+      final result = await sut.platformPayCreateToken(params: _googlePayParams);
+
+      expect(result.token.id, _fakeTokenId);
+      expect(result.shippingContact, isNull);
+      final arguments = mock.log.single.arguments as Map;
+      expect(arguments['usesDeprecatedTokenFlow'], isTrue);
+      final googlePay = (arguments['params'] as Map)['googlePay'] as Map;
+      expect(googlePay['usesDeprecatedTokenFlow'], isTrue);
+      expect(googlePay['amount'], 100);
+      expect(googlePay['currencyCode'], 'GBP');
+      expect(googlePay['testEnv'], isTrue);
+    });
+
+    test('throws a StripeException when the user cancels', () async {
+      final sut = MethodChannelStripe(
+        platformIsIos: true,
+        platformIsAndroid: false,
+        methodChannel: MethodChannelMock(
+          channelName: channelName,
+          method: 'createPlatformPayPaymentMethod',
+          result: {
+            'error': {
+              'code': 'Canceled',
+              'message': 'The payment has been canceled',
+              'localizedMessage': 'The payment has been canceled',
+            },
+          },
+        ).methodChannel,
+      );
+
+      await expectLater(
+        sut.platformPayCreateToken(params: _applePayParams),
+        throwsA(
+          isA<StripeException>().having(
+            (e) => e.error.code,
+            'code',
+            FailureCode.Canceled,
+          ),
+        ),
+      );
+    });
+
+    test('throws a StripeException when token creation fails', () async {
+      final sut = MethodChannelStripe(
+        platformIsIos: false,
+        platformIsAndroid: true,
+        methodChannel: MethodChannelMock(
+          channelName: channelName,
+          method: 'createPlatformPayPaymentMethod',
+          result: {
+            'error': {'code': 'Failed', 'message': 'Google Pay failed.'},
+          },
+        ).methodChannel,
+      );
+
+      await expectLater(
+        sut.platformPayCreateToken(params: _googlePayParams),
+        throwsA(
+          isA<StripeException>().having(
+            (e) => e.error.code,
+            'code',
+            FailureCode.Failed,
+          ),
+        ),
+      );
+    });
+  });
+
+  test('the base platform interface does not implement the new calls', () {
+    final platform = _BarePlatform();
+
+    expect(
+      () => platform.platformPayCreateToken(params: _applePayParams),
+      throwsA(isA<UnimplementedError>()),
+    );
+  });
+}
+
+// Inherits the default implementations of [StripePlatform]; the abstract
+// members it does not need are left to noSuchMethod.
+class _BarePlatform extends StripePlatform {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

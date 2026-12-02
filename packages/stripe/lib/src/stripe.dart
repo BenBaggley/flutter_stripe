@@ -164,6 +164,22 @@ class Stripe {
     }
   }
 
+  /// Launches the native wallet sheet (Apple Pay on iOS, Google Pay on
+  /// Android) and creates a single-use Stripe token (`tok_...`) from the
+  /// wallet payment.
+  ///
+  /// Use this when your server charges a token rather than a PaymentMethod
+  /// or PaymentIntent. Never log the returned token.
+  ///
+  /// Throws a [StripeException] when the user cancels
+  /// ([FailureCode.Canceled]) or token creation fails.
+  Future<PlatformPayToken> createPlatformPayToken({
+    required PlatformPayPaymentMethodParams params,
+  }) async {
+    await _awaitForSettings();
+    return _platform.platformPayCreateToken(params: params);
+  }
+
   /// Launches the relevant native wallet sheet (Apple Pay on iOS and Google Pay on Android)
   /// in order to confirm a Stripe setup intent.
   ///

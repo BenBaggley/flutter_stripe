@@ -26,6 +26,22 @@ Map<String, dynamic> _$PlatformPayPaymentMethodToJson(
   'shippingContact': instance.shippingContact?.toJson(),
 };
 
+_PlatformPayToken _$PlatformPayTokenFromJson(Map<String, dynamic> json) =>
+    _PlatformPayToken(
+      token: TokenData.fromJson(json['token'] as Map<String, dynamic>),
+      shippingContact: json['shippingContact'] == null
+          ? null
+          : PlatformPayShippingContact.fromJson(
+              json['shippingContact'] as Map<String, dynamic>,
+            ),
+    );
+
+Map<String, dynamic> _$PlatformPayTokenToJson(_PlatformPayToken instance) =>
+    <String, dynamic>{
+      'token': instance.token.toJson(),
+      'shippingContact': instance.shippingContact?.toJson(),
+    };
+
 _PlatformPaySheetUpdateParams _$PlatformPaySheetUpdateParamsFromJson(
   Map<String, dynamic> json,
 ) => _PlatformPaySheetUpdateParams(

@@ -3,6 +3,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'apple_pay.dart';
+import 'create_token_data.dart';
 import 'google_pay.dart';
 import 'payment_methods.dart';
 
@@ -23,6 +24,34 @@ abstract class PlatformPayPaymentMethod with _$PlatformPayPaymentMethod {
 
   factory PlatformPayPaymentMethod.fromJson(Map<String, dynamic> json) =>
       _$PlatformPayPaymentMethodFromJson(json);
+}
+
+@freezed
+/// Result object when creating a Stripe token through Apple Pay or Google Pay.
+///
+/// Returned by `Stripe.instance.createPlatformPayToken`. The [token] is a
+/// single-use Stripe token (`tok_...`) that represents the wallet card; send
+/// its id to your server. Treat it as a secret: never log it.
+abstract class PlatformPayToken with _$PlatformPayToken {
+  const PlatformPayToken._();
+
+  @JsonSerializable(explicitToJson: true)
+  const factory PlatformPayToken({
+    /// The Stripe token created from the wallet payment.
+    required TokenData token,
+
+    /// shipping contact of the user
+    PlatformPayShippingContact? shippingContact,
+  }) = _PlatformPayToken;
+
+  factory PlatformPayToken.fromJson(Map<String, dynamic> json) =>
+      _$PlatformPayTokenFromJson(json);
+
+  /// Redacted so that the token and the shipping contact never reach logs.
+  @override
+  String toString() =>
+      'PlatformPayToken(token: <redacted>, shippingContact: '
+      '${shippingContact == null ? 'null' : '<redacted>'})';
 }
 
 @freezed

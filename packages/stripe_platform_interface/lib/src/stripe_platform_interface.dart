@@ -133,6 +133,17 @@ abstract class StripePlatform extends PlatformInterface {
     bool usesDeprecatedTokenFlow = false,
   });
 
+  /// Use the native wallet sheet to create a Stripe token (`tok_...`).
+  ///
+  /// See `Stripe.createPlatformPayToken`.
+  Future<PlatformPayToken> platformPayCreateToken({
+    required PlatformPayPaymentMethodParams params,
+  }) {
+    throw UnimplementedError(
+      'platformPayCreateToken() has not been implemented.',
+    );
+  }
+
   Future<void> updatePlatformSheet({
     required PlatformPaySheetUpdateParams params,
   });
