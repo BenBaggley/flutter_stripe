@@ -80,6 +80,11 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
     var createPlatformPayPaymentMethodResolver: RCTPromiseResolveBlock?
     var platformPayUsesDeprecatedTokenFlow = false
     var applePaymentMethodFlowCanBeCanceled = false
+    /// Keep the Apple Pay sheet open after the token or payment method is
+    /// created, until `completePlatformPay` reports the payment result.
+    var platformPayCompletesManually = false
+    /// The PassKit completion held while `platformPayCompletesManually`.
+    var pendingPlatformPayCompletion: ((PKPaymentAuthorizationResult) -> Void)?
 
     var confirmPaymentClientSecret: String?
 
@@ -522,9 +527,10 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
         resolve(StripeAPI.deviceSupportsApplePay())
     }
 
-    @objc(createPlatformPayPaymentMethod:usesDeprecatedTokenFlow:resolver:rejecter:)
+    @objc(createPlatformPayPaymentMethod:usesDeprecatedTokenFlow:completesManually:resolver:rejecter:)
     public func createPlatformPayPaymentMethod(params: NSDictionary,
                                                usesDeprecatedTokenFlow: Bool,
+                                               completesManually: Bool = false,
                                                resolver resolve: @escaping RCTPromiseResolveBlock,
                                                rejecter reject: @escaping RCTPromiseRejectBlock) {
         guard let applePayPatams = params["applePay"] as? NSDictionary else {
@@ -542,6 +548,8 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
         self.applePayShippingAddressErrors = nil
         self.applePayCouponCodeErrors = nil
         platformPayUsesDeprecatedTokenFlow = usesDeprecatedTokenFlow
+        platformPayCompletesManually = completesManually
+        pendingPlatformPayCompletion = nil
         applePaymentMethodFlowCanBeCanceled = true
         createPlatformPayPaymentMethodResolver = resolve
         self.applePaymentAuthorizationController = PKPaymentAuthorizationViewController(paymentRequest: paymentRequest)
@@ -564,6 +572,22 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
     public func dismissPlatformPay(resolver resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
         let didDismiss = maybeDismissApplePay()
         resolve(didDismiss)
+    }
+
+    /// Reports the payment result to an Apple Pay sheet that
+    /// `createPlatformPayPaymentMethod(completesManually: true)` left open.
+    /// Resolves `true` when a sheet was waiting, `false` otherwise.
+    @objc(completePlatformPay:resolver:rejecter:)
+    public func completePlatformPay(success: Bool, resolver resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
+        DispatchQueue.main.async {
+            guard let completion = self.pendingPlatformPayCompletion else {
+                resolve(false)
+                return
+            }
+            self.pendingPlatformPayCompletion = nil
+            completion(PKPaymentAuthorizationResult(status: success ? .success : .failure, errors: nil))
+            resolve(true)
+        }
     }
 
     @objc(confirmPlatformPay:params:isPaymentIntent:resolver:rejecter:)

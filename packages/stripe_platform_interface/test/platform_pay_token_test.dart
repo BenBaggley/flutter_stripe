@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stripe_platform_interface/src/method_channel_stripe.dart';
 import 'package:stripe_platform_interface/stripe_platform_interface.dart';
@@ -102,33 +103,39 @@ void main() {
   });
 
   group('platformPayCreateToken', () {
-    test('Apple Pay: asks native for a token', () async {
-      final mock = MethodChannelMock(
-        channelName: channelName,
-        method: 'createPlatformPayPaymentMethod',
-        result: {
-          'token': _fakeTokenJson(),
-          'shippingContact': _fakeShippingContactJson(),
-        },
-      );
-      final sut = MethodChannelStripe(
-        platformIsIos: true,
-        platformIsAndroid: false,
-        methodChannel: mock.methodChannel,
-      );
+    test(
+      'Apple Pay: asks native for a token and a manually completed sheet',
+      () async {
+        final mock = MethodChannelMock(
+          channelName: channelName,
+          method: 'createPlatformPayPaymentMethod',
+          result: {
+            'token': _fakeTokenJson(),
+            'shippingContact': _fakeShippingContactJson(),
+          },
+        );
+        final sut = MethodChannelStripe(
+          platformIsIos: true,
+          platformIsAndroid: false,
+          methodChannel: mock.methodChannel,
+        );
 
-      final result = await sut.platformPayCreateToken(params: _applePayParams);
+        final result = await sut.platformPayCreateToken(
+          params: _applePayParams,
+        );
 
-      expect(result.token.id, _fakeTokenId);
-      expect(result.shippingContact?.name.familyName, 'Person');
-      final arguments = mock.log.single.arguments as Map;
-      expect(arguments['usesDeprecatedTokenFlow'], isTrue);
-      final applePay = (arguments['params'] as Map)['applePay'] as Map;
-      expect(applePay['usesDeprecatedTokenFlow'], isTrue);
-      expect(applePay['currencyCode'], 'GBP');
-      expect(applePay['merchantCountryCode'], 'GB');
-      expect((arguments['params'] as Map).containsKey('googlePay'), isFalse);
-    });
+        expect(result.token.id, _fakeTokenId);
+        expect(result.shippingContact?.name.familyName, 'Person');
+        final arguments = mock.log.single.arguments as Map;
+        expect(arguments['usesDeprecatedTokenFlow'], isTrue);
+        expect(arguments['completesManually'], isTrue);
+        final applePay = (arguments['params'] as Map)['applePay'] as Map;
+        expect(applePay['usesDeprecatedTokenFlow'], isTrue);
+        expect(applePay['currencyCode'], 'GBP');
+        expect(applePay['merchantCountryCode'], 'GB');
+        expect((arguments['params'] as Map).containsKey('googlePay'), isFalse);
+      },
+    );
 
     test('Google Pay: asks native for a token', () async {
       final mock = MethodChannelMock(
@@ -210,12 +217,85 @@ void main() {
     });
   });
 
+  group('completePlatformPay', () {
+    for (final success in [true, false]) {
+      test('iOS: reports success=$success to the waiting sheet', () async {
+        final mock = MethodChannelMock(
+          channelName: channelName,
+          method: 'completePlatformPay',
+          result: true,
+        );
+        final sut = MethodChannelStripe(
+          platformIsIos: true,
+          platformIsAndroid: false,
+          methodChannel: mock.methodChannel,
+        );
+
+        final result = await sut.completePlatformPay(success: success);
+
+        expect(result, isTrue);
+        expect(mock.log.single.method, 'completePlatformPay');
+        expect(mock.log.single.arguments, {'success': success});
+      });
+    }
+
+    test('iOS: returns false when no sheet is waiting', () async {
+      final sut = MethodChannelStripe(
+        platformIsIos: true,
+        platformIsAndroid: false,
+        methodChannel: MethodChannelMock(
+          channelName: channelName,
+          method: 'completePlatformPay',
+          result: false,
+        ).methodChannel,
+      );
+
+      expect(await sut.completePlatformPay(success: true), isFalse);
+    });
+
+    test('Android: returns false without calling native', () async {
+      final mock = MethodChannelMock(
+        channelName: channelName,
+        method: 'completePlatformPay',
+        result: true,
+      );
+      final sut = MethodChannelStripe(
+        platformIsIos: false,
+        platformIsAndroid: true,
+        methodChannel: mock.methodChannel,
+      );
+
+      expect(await sut.completePlatformPay(success: true), isFalse);
+      expect(mock.log, isEmpty);
+    });
+  });
+
   test('the base platform interface does not implement the new calls', () {
     final platform = _BarePlatform();
 
     expect(
       () => platform.platformPayCreateToken(params: _applePayParams),
       throwsA(isA<UnimplementedError>()),
+    );
+    expect(
+      () => platform.completePlatformPay(success: true),
+      throwsA(isA<UnimplementedError>()),
+    );
+  });
+
+  test('a MissingPluginException is not swallowed', () async {
+    final sut = MethodChannelStripe(
+      platformIsIos: true,
+      platformIsAndroid: false,
+      methodChannel: MethodChannelMock(
+        channelName: channelName,
+        method: 'someOtherMethod',
+      ).methodChannel,
+    );
+
+    await expectLater(
+      sut.completePlatformPay(success: true),
+      throwsA(isA<MissingPluginException>()),
     );
   });
 }

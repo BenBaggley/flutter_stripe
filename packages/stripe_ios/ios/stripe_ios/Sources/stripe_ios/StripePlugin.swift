@@ -161,6 +161,8 @@ class StripePlugin: StripeSdkImpl, FlutterPlugin, ViewManagerDelegate {
             return createPlatformPayPaymentMethod(call, result: result)
         case "dismissPlatformPay":
             return dismissPlatformPay(call, result: result)
+        case "completePlatformPay":
+            return completePlatformPay(call, result: result)
         case "confirmPlatformPay":
             return confirmPlatformPay(call, result: result)
         case "configureOrderTracking":
@@ -864,11 +866,23 @@ extension  StripePlugin {
             result(FlutterError.invalidParams)
             return
         }
-        createPlatformPayPaymentMethod(params: params, usesDeprecatedTokenFlow: usesDeprecatedTokenFlow, resolver: resolver(for: result), rejecter: rejecter(for: result))
+        // When true the Apple Pay sheet stays open until `completePlatformPay`.
+        let completesManually = arguments["completesManually"] as? Bool ?? false
+        createPlatformPayPaymentMethod(params: params, usesDeprecatedTokenFlow: usesDeprecatedTokenFlow, completesManually: completesManually, resolver: resolver(for: result), rejecter: rejecter(for: result))
     }
 
     func dismissPlatformPay(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         dismissPlatformPay(resolver: resolver(for: result), rejecter: rejecter(for: result))
+    }
+
+    func completePlatformPay(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+        guard let arguments = call.arguments as? FlutterMap,
+              let success = arguments["success"] as? Bool
+        else {
+            result(FlutterError.invalidParams)
+            return
+        }
+        completePlatformPay(success: success, resolver: resolver(for: result), rejecter: rejecter(for: result))
     }
 
     func confirmPlatformPay(_ call: FlutterMethodCall, result: @escaping FlutterResult) {

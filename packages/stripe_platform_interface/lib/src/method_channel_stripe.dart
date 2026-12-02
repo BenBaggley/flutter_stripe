@@ -743,10 +743,15 @@ class MethodChannelStripe extends StripePlatform {
     // Same native call as [platformPayCreatePaymentMethod] in token mode. The
     // native side answers `{token, shippingContact?}` (iOS
     // `STPAPIClient.createToken(with: PKPayment)`, Android the Google Pay
-    // Stripe gateway token), which is not a PaymentMethod.
+    // Stripe gateway token). `completesManually` keeps the Apple Pay sheet
+    // open until [completePlatformPay]; Android ignores it.
     final result = await _methodChannel.invokeMapMethod<String, dynamic>(
       'createPlatformPayPaymentMethod',
-      {'params': data, 'usesDeprecatedTokenFlow': true},
+      {
+        'params': data,
+        'usesDeprecatedTokenFlow': true,
+        'completesManually': true,
+      },
     );
 
     if (result!.containsKey('error')) {
@@ -754,6 +759,20 @@ class MethodChannelStripe extends StripePlatform {
     }
 
     return PlatformPayToken.fromJson(result);
+  }
+
+  @override
+  Future<bool> completePlatformPay({required bool success}) async {
+    // Google Pay closes its sheet before the token is returned, so there is
+    // nothing to complete on Android.
+    if (!_platformIsIos) {
+      return false;
+    }
+    final result = await _methodChannel.invokeMethod<bool>(
+      'completePlatformPay',
+      {'success': success},
+    );
+    return result ?? false;
   }
 
   @override

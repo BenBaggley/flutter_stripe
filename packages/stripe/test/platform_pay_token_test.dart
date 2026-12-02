@@ -65,11 +65,24 @@ void main() {
       ),
     );
   });
+
+  for (final success in [true, false]) {
+    test('completePlatformPay forwards success=$success', () async {
+      final result = await Stripe.instance.completePlatformPay(
+        success: success,
+      );
+
+      expect(result, isTrue);
+      expect(platform.calls, ['completePlatformPay']);
+      expect(platform.lastSuccess, success);
+    });
+  }
 }
 
 class _FakePlatform extends StripePlatform {
   final calls = <String>[];
   PlatformPayPaymentMethodParams? lastParams;
+  bool? lastSuccess;
   StripeException? createTokenError;
 
   @override
@@ -93,6 +106,13 @@ class _FakePlatform extends StripePlatform {
     final error = createTokenError;
     if (error != null) throw error;
     return _fakeToken;
+  }
+
+  @override
+  Future<bool> completePlatformPay({required bool success}) async {
+    calls.add('completePlatformPay');
+    lastSuccess = success;
+    return true;
   }
 
   @override

@@ -24,6 +24,7 @@ extension StripeSdkImpl: PKPaymentAuthorizationViewControllerDelegate, STPAppleP
             return
         }
         createPlatformPayPaymentMethodResolver = nil
+        let completesManually = platformPayCompletesManually
 
         // When the token or payment method can't be created the sheet must show
         // a failure, not a success.
@@ -31,9 +32,16 @@ extension StripeSdkImpl: PKPaymentAuthorizationViewControllerDelegate, STPAppleP
             resolve(errorResult)
             completion(PKPaymentAuthorizationResult(status: .failure, errors: nil))
         }
+        // With `completesManually` the sheet stays open until the caller has
+        // charged the token and reports the result through `completePlatformPay`.
         let succeed: (NSDictionary) -> Void = { promiseResult in
-            resolve(promiseResult)
-            completion(PKPaymentAuthorizationResult(status: .success, errors: nil))
+            if completesManually {
+                self.pendingPlatformPayCompletion = completion
+                resolve(promiseResult)
+            } else {
+                resolve(promiseResult)
+                completion(PKPaymentAuthorizationResult(status: .success, errors: nil))
+            }
         }
 
         if platformPayUsesDeprecatedTokenFlow {
@@ -82,6 +90,9 @@ extension StripeSdkImpl: PKPaymentAuthorizationViewControllerDelegate, STPAppleP
     }
 
     func maybeDismissApplePay() -> Bool {
+        // The sheet is going away (closed, timed out by PassKit or dismissed),
+        // so a later `completePlatformPay` has nothing to complete.
+        pendingPlatformPayCompletion = nil
         if let applePaymentAuthorizationController = applePaymentAuthorizationController {
             DispatchQueue.main.async {
                 applePaymentAuthorizationController.dismiss(animated: true)

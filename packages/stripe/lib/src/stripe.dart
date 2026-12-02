@@ -171,6 +171,29 @@ class Stripe {
   /// Use this when your server charges a token rather than a PaymentMethod
   /// or PaymentIntent. Never log the returned token.
   ///
+  /// **Completing the sheet (iOS).** When the token is created the Apple Pay
+  /// sheet does not report success. It stays open in its processing state
+  /// until you call [completePlatformPay]:
+  ///
+  /// 1. `final result = await createPlatformPayToken(params: ...)`;
+  /// 2. charge `result.token.id` on your server;
+  /// 3. `await completePlatformPay(success: <did the charge succeed>)`.
+  ///
+  /// You must call [completePlatformPay] exactly once after every successful
+  /// call, on success and on failure, and also when you give up waiting for
+  /// your server. Apple ends a sheet that is never completed after about
+  /// 30 seconds and shows the payment as failed, so apply your own shorter
+  /// guard and complete with `success: false` when it fires. The timeout
+  /// policy, and what to tell the user when the charge outcome is unknown,
+  /// belong to the caller. After a failure the sheet shows its failure state
+  /// until the user closes it; authorising again from that sheet fails
+  /// straight away. If token creation fails, the sheet is completed with a
+  /// failure before this method throws, so there is nothing to complete.
+  ///
+  /// **Android.** The Google Pay sheet has already closed when the token is
+  /// returned. [completePlatformPay] is a no-op there; show your own progress
+  /// UI while you charge.
+  ///
   /// Throws a [StripeException] when the user cancels
   /// ([FailureCode.Canceled]) or token creation fails.
   Future<PlatformPayToken> createPlatformPayToken({
@@ -178,6 +201,17 @@ class Stripe {
   }) async {
     await _awaitForSettings();
     return _platform.platformPayCreateToken(params: params);
+  }
+
+  /// Finishes the Apple Pay sheet that [createPlatformPayToken] left open.
+  ///
+  /// Pass `success: true` only once your server has confirmed the charge; the
+  /// sheet then shows its success state and closes. `success: false` shows
+  /// the failure state. Returns `true` when a sheet was waiting and has been
+  /// completed, `false` otherwise (no sheet waiting, already completed, timed
+  /// out or dismissed, and always on Android).
+  Future<bool> completePlatformPay({required bool success}) async {
+    return _platform.completePlatformPay(success: success);
   }
 
   /// Launches the relevant native wallet sheet (Apple Pay on iOS and Google Pay on Android)

@@ -135,13 +135,21 @@ abstract class StripePlatform extends PlatformInterface {
 
   /// Use the native wallet sheet to create a Stripe token (`tok_...`).
   ///
-  /// See `Stripe.createPlatformPayToken`.
+  /// On iOS the Apple Pay sheet stays open after the token is created until
+  /// [completePlatformPay] is called. See `Stripe.createPlatformPayToken`.
   Future<PlatformPayToken> platformPayCreateToken({
     required PlatformPayPaymentMethodParams params,
   }) {
     throw UnimplementedError(
       'platformPayCreateToken() has not been implemented.',
     );
+  }
+
+  /// Finishes a wallet sheet left open by [platformPayCreateToken].
+  ///
+  /// Returns `true` when a sheet was waiting and has now been completed.
+  Future<bool> completePlatformPay({required bool success}) {
+    throw UnimplementedError('completePlatformPay() has not been implemented.');
   }
 
   Future<void> updatePlatformSheet({
