@@ -443,7 +443,11 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
                     resolve(Errors.createError(ErrorType.Canceled, "The payment has been canceled"))
                 }
             case .succeeded:
-                let intent = Mappers.mapFromSetupIntent(setupIntent: setupIntent!)
+                guard let setupIntent = setupIntent else {
+                    resolve(Errors.createError(ErrorType.Unknown, "Stripe reported success but returned no SetupIntent."))
+                    return
+                }
+                let intent = Mappers.mapFromSetupIntent(setupIntent: setupIntent)
                 resolve(Mappers.createResult("setupIntent", intent))
             @unknown default:
                 resolve(Errors.createError(ErrorType.Unknown, error))
