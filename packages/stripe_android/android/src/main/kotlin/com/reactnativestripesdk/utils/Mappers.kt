@@ -969,8 +969,9 @@ internal fun mapFromShippingContact(googlePayResult: GooglePayResult): WritableM
   val map = Arguments.createMap()
   map.putString("emailAddress", googlePayResult.email)
   val name = Arguments.createMap()
-  googlePayResult.name
-  name.putString("givenName", googlePayResult.shippingInformation?.name)
+  // Google Pay returns a single full name; fall back to the billing name when there is no
+  // shipping name.
+  name.putString("givenName", googlePayResult.shippingInformation?.name ?: googlePayResult.name)
   map.putMap("name", name)
   googlePayResult.shippingInformation?.phone?.let { map.putString("phoneNumber", it) }
     ?: run { map.putString("phoneNumber", googlePayResult.phoneNumber) }

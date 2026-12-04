@@ -182,7 +182,14 @@ class GooglePayRequestHelper {
       val promiseResult = Arguments.createMap()
       googlePayResult.token?.let {
         promiseResult.putMap("token", mapFromToken(it))
-        if (googlePayResult.shippingInformation != null) {
+        // The token carries no contact details, so also return the contact when only the
+        // email (isEmailRequired) or the billing name / phone (billingAddressConfig) was
+        // requested and no shipping address was.
+        if (googlePayResult.shippingInformation != null ||
+          googlePayResult.email != null ||
+          googlePayResult.name != null ||
+          googlePayResult.phoneNumber != null
+        ) {
           promiseResult.putMap("shippingContact", mapFromShippingContact(googlePayResult))
         }
         promise.resolve(promiseResult)

@@ -77,6 +77,34 @@ void main() {
       expect(result.shippingContact?.postalAddress.postalCode, 'ZZ0 0ZZ');
     });
 
+    test('parses a Google Pay contact without a shipping address', () {
+      // Shape sent by Android when only the email and the billing name and
+      // phone were requested: every postal field is null, street is empty.
+      final result = PlatformPayToken.fromJson({
+        'token': _fakeTokenJson(),
+        'shippingContact': {
+          'emailAddress': 'fake@example.invalid',
+          'name': {'givenName': 'Fake Person'},
+          'phoneNumber': '+440000000000',
+          'postalAddress': {
+            'city': null,
+            'country': null,
+            'postalCode': null,
+            'state': null,
+            'street': '',
+            'isoCountryCode': null,
+          },
+        },
+      });
+
+      final contact = result.shippingContact!;
+      expect(contact.emailAddress, 'fake@example.invalid');
+      expect(contact.phoneNumber, '+440000000000');
+      expect(contact.name.givenName, 'Fake Person');
+      expect(contact.postalAddress.city, isNull);
+      expect(contact.postalAddress.street, '');
+    });
+
     test('throws when the result has no token', () {
       expect(
         () => PlatformPayToken.fromJson({'paymentMethod': <String, dynamic>{}}),
