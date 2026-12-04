@@ -214,6 +214,31 @@ class Stripe {
     return _platform.completePlatformPay(success: success);
   }
 
+  /// Closes the Apple Pay sheet opened by [createPlatformPayToken] or
+  /// [createPlatformPayPaymentMethod] without reporting a payment result.
+  ///
+  /// Use it when you stop waiting for the payment, for example when your own
+  /// guard fires while your server is still charging the token. To show the
+  /// user that the payment failed, call [completePlatformPay] with
+  /// `success: false` instead.
+  ///
+  /// After the sheet is dismissed:
+  /// - a [createPlatformPayToken] or [createPlatformPayPaymentMethod] call
+  ///   that is still waiting throws a [StripeException] with
+  ///   [FailureCode.Canceled], also when the token or payment method was
+  ///   still being created (it is never returned);
+  /// - [completePlatformPay] has nothing to complete and returns `false`.
+  ///
+  /// Returns `true` when a sheet was showing and is being dismissed, `false`
+  /// otherwise.
+  ///
+  /// **Android.** Google Pay cannot be dismissed programmatically, and its
+  /// sheet has already closed when the token or payment method is returned,
+  /// so this is a no-op that always returns `false`.
+  Future<bool> dismissPlatformPay() async {
+    return _platform.dismissPlatformPay();
+  }
+
   /// Launches the relevant native wallet sheet (Apple Pay on iOS and Google Pay on Android)
   /// in order to confirm a Stripe setup intent.
   ///

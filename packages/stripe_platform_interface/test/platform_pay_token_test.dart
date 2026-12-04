@@ -375,6 +375,56 @@ void main() {
     });
   });
 
+  group('dismissPlatformPay', () {
+    for (final dismissed in [true, false]) {
+      test('iOS: returns $dismissed from native', () async {
+        final mock = MethodChannelMock(
+          channelName: channelName,
+          method: 'dismissPlatformPay',
+          result: dismissed,
+        );
+        final sut = MethodChannelStripe(
+          platformIsIos: true,
+          platformIsAndroid: false,
+          methodChannel: mock.methodChannel,
+        );
+
+        expect(await sut.dismissPlatformPay(), dismissed);
+        expect(mock.log.single.method, 'dismissPlatformPay');
+        expect(mock.log.single.arguments, isNull);
+      });
+    }
+
+    test('iOS: treats a null result as not dismissed', () async {
+      final sut = MethodChannelStripe(
+        platformIsIos: true,
+        platformIsAndroid: false,
+        methodChannel: MethodChannelMock(
+          channelName: channelName,
+          method: 'dismissPlatformPay',
+        ).methodChannel,
+      );
+
+      expect(await sut.dismissPlatformPay(), isFalse);
+    });
+
+    test('Android: returns false without calling native', () async {
+      final mock = MethodChannelMock(
+        channelName: channelName,
+        method: 'dismissPlatformPay',
+        result: true,
+      );
+      final sut = MethodChannelStripe(
+        platformIsIos: false,
+        platformIsAndroid: true,
+        methodChannel: mock.methodChannel,
+      );
+
+      expect(await sut.dismissPlatformPay(), isFalse);
+      expect(mock.log, isEmpty);
+    });
+  });
+
   test('the base platform interface does not implement the new calls', () {
     final platform = _BarePlatform();
 
@@ -384,6 +434,10 @@ void main() {
     );
     expect(
       () => platform.completePlatformPay(success: true),
+      throwsA(isA<UnimplementedError>()),
+    );
+    expect(
+      () => platform.dismissPlatformPay(),
       throwsA(isA<UnimplementedError>()),
     );
   });

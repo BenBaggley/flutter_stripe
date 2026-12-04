@@ -776,6 +776,19 @@ class MethodChannelStripe extends StripePlatform {
   }
 
   @override
+  Future<bool> dismissPlatformPay() async {
+    // Google Pay offers no API to close its sheet programmatically, and it has
+    // already closed by the time a token or payment method is returned.
+    if (!_platformIsIos) {
+      return false;
+    }
+    final result = await _methodChannel.invokeMethod<bool>(
+      'dismissPlatformPay',
+    );
+    return result ?? false;
+  }
+
+  @override
   Future<void> updatePlatformSheet({
     required PlatformPaySheetUpdateParams params,
   }) async {

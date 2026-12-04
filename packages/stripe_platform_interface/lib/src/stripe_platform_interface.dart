@@ -152,6 +152,14 @@ abstract class StripePlatform extends PlatformInterface {
     throw UnimplementedError('completePlatformPay() has not been implemented.');
   }
 
+  /// Closes the wallet sheet opened by [platformPayCreateToken] or
+  /// `platformPayCreatePaymentMethod` without reporting a payment result.
+  ///
+  /// Returns `true` when a sheet was showing and is being dismissed.
+  Future<bool> dismissPlatformPay() {
+    throw UnimplementedError('dismissPlatformPay() has not been implemented.');
+  }
+
   Future<void> updatePlatformSheet({
     required PlatformPaySheetUpdateParams params,
   });

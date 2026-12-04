@@ -77,6 +77,16 @@ void main() {
       expect(platform.lastSuccess, success);
     });
   }
+
+  for (final dismissed in [true, false]) {
+    test('dismissPlatformPay returns $dismissed from the platform', () async {
+      platform.dismissResult = dismissed;
+      addTearDown(() => platform.dismissResult = true);
+
+      expect(await Stripe.instance.dismissPlatformPay(), dismissed);
+      expect(platform.calls, ['dismissPlatformPay']);
+    });
+  }
 }
 
 class _FakePlatform extends StripePlatform {
@@ -84,6 +94,7 @@ class _FakePlatform extends StripePlatform {
   PlatformPayPaymentMethodParams? lastParams;
   bool? lastSuccess;
   StripeException? createTokenError;
+  bool dismissResult = true;
 
   @override
   Future<void> initialise({
@@ -113,6 +124,12 @@ class _FakePlatform extends StripePlatform {
     calls.add('completePlatformPay');
     lastSuccess = success;
     return true;
+  }
+
+  @override
+  Future<bool> dismissPlatformPay() async {
+    calls.add('dismissPlatformPay');
+    return dismissResult;
   }
 
   @override
