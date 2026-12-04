@@ -815,6 +815,8 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
             case .succeeded:
                 if let paymentIntent = paymentIntent {
                     resolve(Mappers.createResult("paymentIntent", Mappers.mapFromPaymentIntent(paymentIntent: paymentIntent)))
+                } else {
+                    resolve(Errors.createError(ErrorType.Unknown, "Stripe reported success but returned no PaymentIntent."))
                 }
             @unknown default:
                 resolve(Errors.createError(ErrorType.Unknown, "Cannot complete payment"))
@@ -843,6 +845,8 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
             case .succeeded:
                 if let setupIntent = setupIntent {
                     resolve(Mappers.createResult("setupIntent", Mappers.mapFromSetupIntent(setupIntent: setupIntent)))
+                } else {
+                    resolve(Errors.createError(ErrorType.Unknown, "Stripe reported success but returned no SetupIntent."))
                 }
             @unknown default:
                 resolve(Errors.createError(ErrorType.Unknown, "Cannot complete setup"))
