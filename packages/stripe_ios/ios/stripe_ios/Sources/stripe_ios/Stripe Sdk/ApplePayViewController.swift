@@ -26,15 +26,33 @@ extension StripeSdkImpl: PKPaymentAuthorizationViewControllerDelegate, STPAppleP
         createPlatformPayPaymentMethodResolver = nil
         let completesManually = platformPayCompletesManually
 
+        // The sheet can finish (closed, timed out by PassKit or dismissed through
+        // `dismissPlatformPay`) while the token or payment method is still being
+        // created. A result created after that must not reach the caller.
+        let sheetHasFinished: () -> Bool = { [weak self] in
+            self?.applePaymentAuthorizationController !== controller
+        }
+        let resolveSheetFinished: () -> Void = {
+            resolve(Errors.createError(ErrorType.Canceled, "The payment has been canceled"))
+            completion(PKPaymentAuthorizationResult(status: .failure, errors: nil))
+        }
         // When the token or payment method can't be created the sheet must show
         // a failure, not a success.
         let fail: (NSDictionary) -> Void = { errorResult in
+            if sheetHasFinished() {
+                resolveSheetFinished()
+                return
+            }
             resolve(errorResult)
             completion(PKPaymentAuthorizationResult(status: .failure, errors: nil))
         }
         // With `completesManually` the sheet stays open until the caller has
         // charged the token and reports the result through `completePlatformPay`.
         let succeed: (NSDictionary) -> Void = { promiseResult in
+            if sheetHasFinished() {
+                resolveSheetFinished()
+                return
+            }
             if completesManually {
                 self.pendingPlatformPayCompletion = completion
                 resolve(promiseResult)
@@ -82,18 +100,22 @@ extension StripeSdkImpl: PKPaymentAuthorizationViewControllerDelegate, STPAppleP
     public func paymentAuthorizationViewControllerDidFinish(
         _ controller: PKPaymentAuthorizationViewController
     ) {
-        if applePaymentMethodFlowCanBeCanceled {
-            self.createPlatformPayPaymentMethodResolver?(Errors.createError(ErrorType.Canceled, "The payment has been canceled"))
-            applePaymentMethodFlowCanBeCanceled = false
-        }
         _ = maybeDismissApplePay()
     }
 
     func maybeDismissApplePay() -> Bool {
         // The sheet is going away (closed, timed out by PassKit or dismissed),
-        // so a later `completePlatformPay` has nothing to complete.
+        // so a later `completePlatformPay` has nothing to complete, a call still
+        // waiting for the user is canceled, and a token or payment method still
+        // being created is dropped (see `sheetHasFinished`).
         pendingPlatformPayCompletion = nil
+        if let resolve = createPlatformPayPaymentMethodResolver {
+            createPlatformPayPaymentMethodResolver = nil
+            resolve(Errors.createError(ErrorType.Canceled, "The payment has been canceled"))
+        }
+        applePaymentMethodFlowCanBeCanceled = false
         if let applePaymentAuthorizationController = applePaymentAuthorizationController {
+            self.applePaymentAuthorizationController = nil
             DispatchQueue.main.async {
                 applePaymentAuthorizationController.dismiss(animated: true)
             }

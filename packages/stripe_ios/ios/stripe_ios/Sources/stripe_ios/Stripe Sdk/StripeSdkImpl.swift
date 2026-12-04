@@ -564,6 +564,8 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
                 )
             }
         } else {
+            createPlatformPayPaymentMethodResolver = nil
+            applePaymentMethodFlowCanBeCanceled = false
             resolve(Errors.createError(ErrorType.Failed, "Invalid in-app payment request. Search the iOS logs for `NSUnderlyingError` to get more information."))
         }
     }
