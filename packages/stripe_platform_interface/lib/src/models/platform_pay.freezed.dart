@@ -3497,7 +3497,11 @@ mixin _$GooglePayPaymentMethodParams {
 /// Defaults to false.
  bool? get existingPaymentMethodRequired;/// Total monetary value of the transaction.
 /// Provide this value in the currency’s smallest unit.
- int get amount;/// Describes the configuration for billing address collection in the Google Pay sheet.
+ int get amount;/// Whether [amount] is final or an estimate. Google Pay labels an
+/// estimated amount as such in its sheet.
+///
+/// Defaults to [GooglePayTotalPriceStatus.FINAL].
+ GooglePayTotalPriceStatus get totalPriceStatus;/// Describes the configuration for billing address collection in the Google Pay sheet.
  GooglePayBillingAddressConfig? get billingAddressConfig;/// Describes the configuration for shipping address collection in the Google Pay sheet.
  GooglePayShippingAddressConfig? get shippingAddressConfig;
 /// Create a copy of GooglePayPaymentMethodParams
@@ -3513,20 +3517,20 @@ $GooglePayPaymentMethodParamsCopyWith<GooglePayPaymentMethodParams> get copyWith
 @override
 bool operator ==(Object other) {
   final _this = this as GooglePayPaymentMethodParams;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GooglePayPaymentMethodParams&&(identical(other.existingPaymentMethodRequired, _this.existingPaymentMethodRequired) || other.existingPaymentMethodRequired == _this.existingPaymentMethodRequired)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.billingAddressConfig, _this.billingAddressConfig) || other.billingAddressConfig == _this.billingAddressConfig)&&(identical(other.shippingAddressConfig, _this.shippingAddressConfig) || other.shippingAddressConfig == _this.shippingAddressConfig));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GooglePayPaymentMethodParams&&(identical(other.existingPaymentMethodRequired, _this.existingPaymentMethodRequired) || other.existingPaymentMethodRequired == _this.existingPaymentMethodRequired)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.totalPriceStatus, _this.totalPriceStatus) || other.totalPriceStatus == _this.totalPriceStatus)&&(identical(other.billingAddressConfig, _this.billingAddressConfig) || other.billingAddressConfig == _this.billingAddressConfig)&&(identical(other.shippingAddressConfig, _this.shippingAddressConfig) || other.shippingAddressConfig == _this.shippingAddressConfig));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as GooglePayPaymentMethodParams;
-  return Object.hash(runtimeType,_this.existingPaymentMethodRequired,_this.amount,_this.billingAddressConfig,_this.shippingAddressConfig);
+  return Object.hash(runtimeType,_this.existingPaymentMethodRequired,_this.amount,_this.totalPriceStatus,_this.billingAddressConfig,_this.shippingAddressConfig);
 }
 
 @override
 String toString() {
   final _this = this as GooglePayPaymentMethodParams;
-  return 'GooglePayPaymentMethodParams(existingPaymentMethodRequired: ${_this.existingPaymentMethodRequired}, amount: ${_this.amount}, billingAddressConfig: ${_this.billingAddressConfig}, shippingAddressConfig: ${_this.shippingAddressConfig})';
+  return 'GooglePayPaymentMethodParams(existingPaymentMethodRequired: ${_this.existingPaymentMethodRequired}, amount: ${_this.amount}, totalPriceStatus: ${_this.totalPriceStatus}, billingAddressConfig: ${_this.billingAddressConfig}, shippingAddressConfig: ${_this.shippingAddressConfig})';
 }
 
 
@@ -3537,7 +3541,7 @@ abstract mixin class $GooglePayPaymentMethodParamsCopyWith<$Res>  {
   factory $GooglePayPaymentMethodParamsCopyWith(GooglePayPaymentMethodParams value, $Res Function(GooglePayPaymentMethodParams) _then) = _$GooglePayPaymentMethodParamsCopyWithImpl;
 @useResult
 $Res call({
- bool? existingPaymentMethodRequired, int amount, GooglePayBillingAddressConfig? billingAddressConfig, GooglePayShippingAddressConfig? shippingAddressConfig
+ bool? existingPaymentMethodRequired, int amount, GooglePayTotalPriceStatus totalPriceStatus, GooglePayBillingAddressConfig? billingAddressConfig, GooglePayShippingAddressConfig? shippingAddressConfig
 });
 
 
@@ -3554,11 +3558,12 @@ class _$GooglePayPaymentMethodParamsCopyWithImpl<$Res>
 
 /// Create a copy of GooglePayPaymentMethodParams
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? existingPaymentMethodRequired = freezed,Object? amount = null,Object? billingAddressConfig = freezed,Object? shippingAddressConfig = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? existingPaymentMethodRequired = freezed,Object? amount = null,Object? totalPriceStatus = null,Object? billingAddressConfig = freezed,Object? shippingAddressConfig = freezed,}) {
   return _then(GooglePayPaymentMethodParams(
 existingPaymentMethodRequired: freezed == existingPaymentMethodRequired ? _self.existingPaymentMethodRequired : existingPaymentMethodRequired // ignore: cast_nullable_to_non_nullable
 as bool?,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
-as int,billingAddressConfig: freezed == billingAddressConfig ? _self.billingAddressConfig : billingAddressConfig // ignore: cast_nullable_to_non_nullable
+as int,totalPriceStatus: null == totalPriceStatus ? _self.totalPriceStatus : totalPriceStatus // ignore: cast_nullable_to_non_nullable
+as GooglePayTotalPriceStatus,billingAddressConfig: freezed == billingAddressConfig ? _self.billingAddressConfig : billingAddressConfig // ignore: cast_nullable_to_non_nullable
 as GooglePayBillingAddressConfig?,shippingAddressConfig: freezed == shippingAddressConfig ? _self.shippingAddressConfig : shippingAddressConfig // ignore: cast_nullable_to_non_nullable
 as GooglePayShippingAddressConfig?,
   ));
@@ -3669,10 +3674,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool? existingPaymentMethodRequired,  int amount,  GooglePayBillingAddressConfig? billingAddressConfig,  GooglePayShippingAddressConfig? shippingAddressConfig)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool? existingPaymentMethodRequired,  int amount,  GooglePayTotalPriceStatus totalPriceStatus,  GooglePayBillingAddressConfig? billingAddressConfig,  GooglePayShippingAddressConfig? shippingAddressConfig)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GooglePayPaymentMethodParams() when $default != null:
-return $default(_that.existingPaymentMethodRequired,_that.amount,_that.billingAddressConfig,_that.shippingAddressConfig);case _:
+return $default(_that.existingPaymentMethodRequired,_that.amount,_that.totalPriceStatus,_that.billingAddressConfig,_that.shippingAddressConfig);case _:
   return orElse();
 
 }
@@ -3690,10 +3695,10 @@ return $default(_that.existingPaymentMethodRequired,_that.amount,_that.billingAd
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool? existingPaymentMethodRequired,  int amount,  GooglePayBillingAddressConfig? billingAddressConfig,  GooglePayShippingAddressConfig? shippingAddressConfig)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool? existingPaymentMethodRequired,  int amount,  GooglePayTotalPriceStatus totalPriceStatus,  GooglePayBillingAddressConfig? billingAddressConfig,  GooglePayShippingAddressConfig? shippingAddressConfig)  $default,) {final _that = this;
 switch (_that) {
 case _GooglePayPaymentMethodParams():
-return $default(_that.existingPaymentMethodRequired,_that.amount,_that.billingAddressConfig,_that.shippingAddressConfig);case _:
+return $default(_that.existingPaymentMethodRequired,_that.amount,_that.totalPriceStatus,_that.billingAddressConfig,_that.shippingAddressConfig);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3710,10 +3715,10 @@ return $default(_that.existingPaymentMethodRequired,_that.amount,_that.billingAd
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool? existingPaymentMethodRequired,  int amount,  GooglePayBillingAddressConfig? billingAddressConfig,  GooglePayShippingAddressConfig? shippingAddressConfig)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool? existingPaymentMethodRequired,  int amount,  GooglePayTotalPriceStatus totalPriceStatus,  GooglePayBillingAddressConfig? billingAddressConfig,  GooglePayShippingAddressConfig? shippingAddressConfig)?  $default,) {final _that = this;
 switch (_that) {
 case _GooglePayPaymentMethodParams() when $default != null:
-return $default(_that.existingPaymentMethodRequired,_that.amount,_that.billingAddressConfig,_that.shippingAddressConfig);case _:
+return $default(_that.existingPaymentMethodRequired,_that.amount,_that.totalPriceStatus,_that.billingAddressConfig,_that.shippingAddressConfig);case _:
   return null;
 
 }
@@ -3725,7 +3730,7 @@ return $default(_that.existingPaymentMethodRequired,_that.amount,_that.billingAd
 
 @JsonSerializable(explicitToJson: true)
 class _GooglePayPaymentMethodParams implements GooglePayPaymentMethodParams {
-  const _GooglePayPaymentMethodParams({this.existingPaymentMethodRequired, required this.amount, this.billingAddressConfig, this.shippingAddressConfig});
+  const _GooglePayPaymentMethodParams({this.existingPaymentMethodRequired, required this.amount, this.totalPriceStatus = GooglePayTotalPriceStatus.FINAL, this.billingAddressConfig, this.shippingAddressConfig});
   factory _GooglePayPaymentMethodParams.fromJson(Map<String, dynamic> json) => _$GooglePayPaymentMethodParamsFromJson(json);
 
 /// If true, Google Pay is considered "available" if the customer's Google Pay wallet has an existing payment method.
@@ -3735,6 +3740,11 @@ class _GooglePayPaymentMethodParams implements GooglePayPaymentMethodParams {
 /// Total monetary value of the transaction.
 /// Provide this value in the currency’s smallest unit.
 @override final  int amount;
+/// Whether [amount] is final or an estimate. Google Pay labels an
+/// estimated amount as such in its sheet.
+///
+/// Defaults to [GooglePayTotalPriceStatus.FINAL].
+@override@JsonKey() final  GooglePayTotalPriceStatus totalPriceStatus;
 /// Describes the configuration for billing address collection in the Google Pay sheet.
 @override final  GooglePayBillingAddressConfig? billingAddressConfig;
 /// Describes the configuration for shipping address collection in the Google Pay sheet.
@@ -3753,18 +3763,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GooglePayPaymentMethodParams&&(identical(other.existingPaymentMethodRequired, existingPaymentMethodRequired) || other.existingPaymentMethodRequired == existingPaymentMethodRequired)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.billingAddressConfig, billingAddressConfig) || other.billingAddressConfig == billingAddressConfig)&&(identical(other.shippingAddressConfig, shippingAddressConfig) || other.shippingAddressConfig == shippingAddressConfig));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GooglePayPaymentMethodParams&&(identical(other.existingPaymentMethodRequired, existingPaymentMethodRequired) || other.existingPaymentMethodRequired == existingPaymentMethodRequired)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.totalPriceStatus, totalPriceStatus) || other.totalPriceStatus == totalPriceStatus)&&(identical(other.billingAddressConfig, billingAddressConfig) || other.billingAddressConfig == billingAddressConfig)&&(identical(other.shippingAddressConfig, shippingAddressConfig) || other.shippingAddressConfig == shippingAddressConfig));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,existingPaymentMethodRequired,amount,billingAddressConfig,shippingAddressConfig);
+    return Object.hash(runtimeType,existingPaymentMethodRequired,amount,totalPriceStatus,billingAddressConfig,shippingAddressConfig);
 }
 
 @override
 String toString() {
-    return 'GooglePayPaymentMethodParams(existingPaymentMethodRequired: $existingPaymentMethodRequired, amount: $amount, billingAddressConfig: $billingAddressConfig, shippingAddressConfig: $shippingAddressConfig)';
+    return 'GooglePayPaymentMethodParams(existingPaymentMethodRequired: $existingPaymentMethodRequired, amount: $amount, totalPriceStatus: $totalPriceStatus, billingAddressConfig: $billingAddressConfig, shippingAddressConfig: $shippingAddressConfig)';
 }
 
 
@@ -3775,7 +3785,7 @@ abstract mixin class _$GooglePayPaymentMethodParamsCopyWith<$Res> implements $Go
   factory _$GooglePayPaymentMethodParamsCopyWith(_GooglePayPaymentMethodParams value, $Res Function(_GooglePayPaymentMethodParams) _then) = __$GooglePayPaymentMethodParamsCopyWithImpl;
 @override @useResult
 $Res call({
- bool? existingPaymentMethodRequired, int amount, GooglePayBillingAddressConfig? billingAddressConfig, GooglePayShippingAddressConfig? shippingAddressConfig
+ bool? existingPaymentMethodRequired, int amount, GooglePayTotalPriceStatus totalPriceStatus, GooglePayBillingAddressConfig? billingAddressConfig, GooglePayShippingAddressConfig? shippingAddressConfig
 });
 
 
@@ -3792,11 +3802,12 @@ class __$GooglePayPaymentMethodParamsCopyWithImpl<$Res>
 
 /// Create a copy of GooglePayPaymentMethodParams
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? existingPaymentMethodRequired = freezed,Object? amount = null,Object? billingAddressConfig = freezed,Object? shippingAddressConfig = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? existingPaymentMethodRequired = freezed,Object? amount = null,Object? totalPriceStatus = null,Object? billingAddressConfig = freezed,Object? shippingAddressConfig = freezed,}) {
   return _then(_GooglePayPaymentMethodParams(
 existingPaymentMethodRequired: freezed == existingPaymentMethodRequired ? _self.existingPaymentMethodRequired : existingPaymentMethodRequired // ignore: cast_nullable_to_non_nullable
 as bool?,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
-as int,billingAddressConfig: freezed == billingAddressConfig ? _self.billingAddressConfig : billingAddressConfig // ignore: cast_nullable_to_non_nullable
+as int,totalPriceStatus: null == totalPriceStatus ? _self.totalPriceStatus : totalPriceStatus // ignore: cast_nullable_to_non_nullable
+as GooglePayTotalPriceStatus,billingAddressConfig: freezed == billingAddressConfig ? _self.billingAddressConfig : billingAddressConfig // ignore: cast_nullable_to_non_nullable
 as GooglePayBillingAddressConfig?,shippingAddressConfig: freezed == shippingAddressConfig ? _self.shippingAddressConfig : shippingAddressConfig // ignore: cast_nullable_to_non_nullable
 as GooglePayShippingAddressConfig?,
   ));

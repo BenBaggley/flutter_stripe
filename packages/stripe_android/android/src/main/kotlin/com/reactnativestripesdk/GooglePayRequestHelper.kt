@@ -106,10 +106,16 @@ class GooglePayRequestHelper {
       val currencyCode = params.getString("currencyCode") ?: "USD"
       val amount = params.getIntOr("amount", 0)
       val label = params.getString("label")
+      val totalPriceStatus =
+        when (params.getString("totalPriceStatus")) {
+          "ESTIMATED" -> GooglePayJsonFactory.TransactionInfo.TotalPriceStatus.Estimated
+          "NOT_CURRENTLY_KNOWN" -> GooglePayJsonFactory.TransactionInfo.TotalPriceStatus.NotCurrentlyKnown
+          else -> GooglePayJsonFactory.TransactionInfo.TotalPriceStatus.Final
+        }
 
       return GooglePayJsonFactory.TransactionInfo(
         currencyCode = currencyCode,
-        totalPriceStatus = GooglePayJsonFactory.TransactionInfo.TotalPriceStatus.Estimated,
+        totalPriceStatus = totalPriceStatus,
         countryCode = countryCode,
         totalPrice = amount,
         totalPriceLabel = label,

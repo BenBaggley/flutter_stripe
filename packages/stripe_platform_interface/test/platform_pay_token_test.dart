@@ -188,6 +188,83 @@ void main() {
       expect(googlePay['amount'], 100);
       expect(googlePay['currencyCode'], 'GBP');
       expect(googlePay['testEnv'], isTrue);
+      expect(googlePay['totalPriceStatus'], 'FINAL');
+    });
+
+    for (final (status, wire) in [
+      (GooglePayTotalPriceStatus.FINAL, 'FINAL'),
+      (GooglePayTotalPriceStatus.ESTIMATED, 'ESTIMATED'),
+      (GooglePayTotalPriceStatus.NOT_CURRENTLY_KNOWN, 'NOT_CURRENTLY_KNOWN'),
+    ]) {
+      test('Google Pay: sends totalPriceStatus $wire', () async {
+        final mock = MethodChannelMock(
+          channelName: channelName,
+          method: 'createPlatformPayPaymentMethod',
+          result: {'token': _fakeTokenJson()},
+        );
+        final sut = MethodChannelStripe(
+          platformIsIos: false,
+          platformIsAndroid: true,
+          methodChannel: mock.methodChannel,
+        );
+
+        await sut.platformPayCreateToken(
+          params: PlatformPayPaymentMethodParams.googlePay(
+            googlePayParams: const GooglePayParams(
+              merchantCountryCode: 'GB',
+              currencyCode: 'GBP',
+            ),
+            googlePayPaymentMethodParams: GooglePayPaymentMethodParams(
+              amount: 100,
+              totalPriceStatus: status,
+            ),
+          ),
+        );
+
+        final arguments = mock.log.single.arguments as Map;
+        final googlePay = (arguments['params'] as Map)['googlePay'] as Map;
+        expect(googlePay['totalPriceStatus'], wire);
+      });
+    }
+
+    test(
+      'Google Pay: payment method mode also sends totalPriceStatus',
+      () async {
+        final mock = MethodChannelMock(
+          channelName: channelName,
+          method: 'createPlatformPayPaymentMethod',
+          result: {'paymentMethod': <String, dynamic>{}},
+        );
+        final sut = MethodChannelStripe(
+          platformIsIos: false,
+          platformIsAndroid: true,
+          methodChannel: mock.methodChannel,
+        );
+
+        try {
+          await sut.platformPayCreatePaymentMethod(params: _googlePayParams);
+        } on Object {
+          // Parsing the empty fake payment method is not under test here.
+        }
+
+        final arguments = mock.log.single.arguments as Map;
+        final googlePay = (arguments['params'] as Map)['googlePay'] as Map;
+        expect(googlePay['totalPriceStatus'], 'FINAL');
+      },
+    );
+
+    test('GooglePayPaymentMethodParams round-trips totalPriceStatus', () {
+      const params = GooglePayPaymentMethodParams(
+        amount: 100,
+        totalPriceStatus: GooglePayTotalPriceStatus.ESTIMATED,
+      );
+
+      expect(params.toJson()['totalPriceStatus'], 'ESTIMATED');
+      expect(GooglePayPaymentMethodParams.fromJson(params.toJson()), params);
+      expect(
+        GooglePayPaymentMethodParams.fromJson({'amount': 100}).totalPriceStatus,
+        GooglePayTotalPriceStatus.FINAL,
+      );
     });
 
     test('throws a StripeException when the user cancels', () async {

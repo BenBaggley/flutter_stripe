@@ -137,3 +137,18 @@ enum BillingAddressFormat {
   /// Collect name, country code, and postal code (default).
   MIN,
 }
+
+/// Whether the amount shown in the Google Pay sheet is final.
+///
+/// See https://developers.google.com/pay/api/android/reference/request-objects#TransactionInfo
+enum GooglePayTotalPriceStatus {
+  /// The total price is final and will not change (default).
+  FINAL,
+
+  /// The total price is an estimate and may change, for example with
+  /// shipping or tax.
+  ESTIMATED,
+
+  /// The total price is not known yet.
+  NOT_CURRENTLY_KNOWN,
+}

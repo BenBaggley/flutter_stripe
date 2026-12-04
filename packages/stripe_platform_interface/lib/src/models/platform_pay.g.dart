@@ -366,6 +366,12 @@ _GooglePayPaymentMethodParams _$GooglePayPaymentMethodParamsFromJson(
 ) => _GooglePayPaymentMethodParams(
   existingPaymentMethodRequired: json['existingPaymentMethodRequired'] as bool?,
   amount: (json['amount'] as num).toInt(),
+  totalPriceStatus:
+      $enumDecodeNullable(
+        _$GooglePayTotalPriceStatusEnumMap,
+        json['totalPriceStatus'],
+      ) ??
+      GooglePayTotalPriceStatus.FINAL,
   billingAddressConfig: json['billingAddressConfig'] == null
       ? null
       : GooglePayBillingAddressConfig.fromJson(
@@ -383,8 +389,16 @@ Map<String, dynamic> _$GooglePayPaymentMethodParamsToJson(
 ) => <String, dynamic>{
   'existingPaymentMethodRequired': instance.existingPaymentMethodRequired,
   'amount': instance.amount,
+  'totalPriceStatus':
+      _$GooglePayTotalPriceStatusEnumMap[instance.totalPriceStatus]!,
   'billingAddressConfig': instance.billingAddressConfig?.toJson(),
   'shippingAddressConfig': instance.shippingAddressConfig?.toJson(),
+};
+
+const _$GooglePayTotalPriceStatusEnumMap = {
+  GooglePayTotalPriceStatus.FINAL: 'FINAL',
+  GooglePayTotalPriceStatus.ESTIMATED: 'ESTIMATED',
+  GooglePayTotalPriceStatus.NOT_CURRENTLY_KNOWN: 'NOT_CURRENTLY_KNOWN',
 };
 
 _GooglePayBillingAddressConfig _$GooglePayBillingAddressConfigFromJson(

@@ -312,6 +312,13 @@ abstract class GooglePayPaymentMethodParams
     /// Provide this value in the currency’s smallest unit.
     required int amount,
 
+    /// Whether [amount] is final or an estimate. Google Pay labels an
+    /// estimated amount as such in its sheet.
+    ///
+    /// Defaults to [GooglePayTotalPriceStatus.FINAL].
+    @Default(GooglePayTotalPriceStatus.FINAL)
+    GooglePayTotalPriceStatus totalPriceStatus,
+
     /// Describes the configuration for billing address collection in the Google Pay sheet.
     GooglePayBillingAddressConfig? billingAddressConfig,
 
