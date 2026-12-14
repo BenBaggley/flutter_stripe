@@ -225,8 +225,10 @@ class Stripe {
   /// After the sheet is dismissed:
   /// - a [createPlatformPayToken] or [createPlatformPayPaymentMethod] call
   ///   that is still waiting throws a [StripeException] with
-  ///   [FailureCode.Canceled], also when the token or payment method was
-  ///   still being created (it is never returned);
+  ///   [FailureCode.Canceled]. If the user has already authorized the
+  ///   payment, it throws only when Stripe's request creating the token or
+  ///   payment method returns, which can take tens of seconds, and the token
+  ///   or payment method is never returned;
   /// - [completePlatformPay] has nothing to complete and returns `false`.
   ///
   /// Returns `true` when a sheet was showing and is being dismissed, `false`

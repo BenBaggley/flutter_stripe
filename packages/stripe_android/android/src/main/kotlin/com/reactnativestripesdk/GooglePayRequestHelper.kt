@@ -188,9 +188,10 @@ class GooglePayRequestHelper {
       val promiseResult = Arguments.createMap()
       googlePayResult.token?.let {
         promiseResult.putMap("token", mapFromToken(it))
-        // The token carries no contact details, so also return the contact when only the
-        // email (isEmailRequired) or the billing name / phone (billingAddressConfig) was
-        // requested and no shipping address was.
+        // The token's card can carry the billing name and address, but not the email or
+        // phone number, so also return the contact when only the email (isEmailRequired)
+        // or the billing name / phone (billingAddressConfig) was requested and no
+        // shipping address was.
         if (googlePayResult.shippingInformation != null ||
           googlePayResult.email != null ||
           googlePayResult.name != null ||

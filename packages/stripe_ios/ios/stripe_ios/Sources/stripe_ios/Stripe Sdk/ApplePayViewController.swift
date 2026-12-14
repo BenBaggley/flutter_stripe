@@ -15,6 +15,12 @@ extension StripeSdkImpl: PKPaymentAuthorizationViewControllerDelegate, STPAppleP
         didAuthorizePayment payment: PKPayment,
         handler completion: @escaping (PKPaymentAuthorizationResult) -> Void
     ) {
+        // A sheet that has already finished must not take the resolver of the
+        // sheet that replaced it.
+        guard controller === applePaymentAuthorizationController else {
+            completion(PKPaymentAuthorizationResult(status: .failure, errors: nil))
+            return
+        }
         applePaymentMethodFlowCanBeCanceled = false
 
         // The promise can only be resolved once. After a failure the sheet stays
@@ -100,10 +106,29 @@ extension StripeSdkImpl: PKPaymentAuthorizationViewControllerDelegate, STPAppleP
     public func paymentAuthorizationViewControllerDidFinish(
         _ controller: PKPaymentAuthorizationViewController
     ) {
-        _ = maybeDismissApplePay()
+        // Always dismiss the sheet that finished, also when `dismissPlatformPay`
+        // has already released it: its dismiss does nothing while the sheet is
+        // still being presented.
+        controller.dismiss(animated: true)
+        // A late call from an earlier sheet must not touch the current one.
+        if applePaymentAuthorizationController == nil || applePaymentAuthorizationController === controller {
+            releaseApplePaySheet()
+        }
     }
 
     func maybeDismissApplePay() -> Bool {
+        let controller = applePaymentAuthorizationController
+        releaseApplePaySheet()
+        guard let controller = controller else {
+            return false
+        }
+        DispatchQueue.main.async {
+            controller.dismiss(animated: true)
+        }
+        return true
+    }
+
+    private func releaseApplePaySheet() {
         // The sheet is going away (closed, timed out by PassKit or dismissed),
         // so a later `completePlatformPay` has nothing to complete, a call still
         // waiting for the user is canceled, and a token or payment method still
@@ -114,14 +139,7 @@ extension StripeSdkImpl: PKPaymentAuthorizationViewControllerDelegate, STPAppleP
             resolve(Errors.createError(ErrorType.Canceled, "The payment has been canceled"))
         }
         applePaymentMethodFlowCanBeCanceled = false
-        if let applePaymentAuthorizationController = applePaymentAuthorizationController {
-            self.applePaymentAuthorizationController = nil
-            DispatchQueue.main.async {
-                applePaymentAuthorizationController.dismiss(animated: true)
-            }
-            return true
-        }
-        return false
+        applePaymentAuthorizationController = nil
     }
 
     @available(iOS 15.0, *)
