@@ -2292,6 +2292,8 @@ public class StripeSdkImpl: NSObject, UIAdaptivePresentationControllerDelegate {
             if let paymentIntent = paymentIntent {
                 let intent = Mappers.mapFromPaymentIntent(paymentIntent: paymentIntent)
                 confirmPaymentResolver?(Mappers.createResult("paymentIntent", intent))
+            } else {
+                confirmPaymentResolver?(Errors.createError(ErrorType.Unknown, "Stripe reported success but returned no PaymentIntent."))
             }
         @unknown default:
             confirmPaymentResolver?(Errors.createError(ErrorType.Unknown, "Cannot complete the payment"))
